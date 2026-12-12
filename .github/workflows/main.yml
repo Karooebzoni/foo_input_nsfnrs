@@ -16,16 +16,22 @@ jobs:
           7z x "foobar2000\foo_input_nsfnrs.7z" -o"foobar2000" -y
           7z x "libPPUI.7z" -o"." -y
           7z x "pfc.7z" -o"." -y
+      - name: Install WTL
+        shell: pwsh
+        run: |
+          nuget install WTL -ExcludeVersion -OutputDirectory "$PWD\wtl_pkg"
+          $wtlInc = Get-ChildItem "$PWD\wtl_pkg" -Filter "atlapp.h" -Recurse | Select-Object -First 1 -ExpandProperty DirectoryName
+          "WTL_INC=$wtlInc" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Build x86
         shell: pwsh
         run: |
           $o = Join-Path $PWD 'out\x86\'
-          msbuild foobar2000\foo_input_nsfnrs\foo_input_nsfnrs.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32 "/p:OutDir=$o"
+          msbuild foobar2000\foo_input_nsfnrs\foo_input_nsfnrs.vcxproj /m /nologo /p:Configuration=Release /p:Platform=Win32 "/p:OutDir=$o" "/p:ExternalIncludePath=$env:WTL_INC"
       - name: Build x64
         shell: pwsh
         run: |
           $o = Join-Path $PWD 'out\x64\'
-          msbuild foobar2000\foo_input_nsfnrs\foo_input_nsfnrs.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64 "/p:OutDir=$o"
+          msbuild foobar2000\foo_input_nsfnrs\foo_input_nsfnrs.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64 "/p:OutDir=$o" "/p:ExternalIncludePath=$env:WTL_INC"
       - name: Package .fb2k-component
         shell: pwsh
         run: |
