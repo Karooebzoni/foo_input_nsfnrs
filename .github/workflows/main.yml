@@ -1,13 +1,19 @@
 name: build-foo_input_nsfnrs
+
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
+      - name: Extract archive
+        shell: pwsh
+        run: |
+          7z x "foo_input_nsfnrs.7z" -o"." -y
       - name: Build x86
         shell: pwsh
         run: |
@@ -23,6 +29,14 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force pkg\x64 | Out-Null
           Copy-Item out\x86\foo_input_nsfnrs.dll pkg\foo_input_nsfnrs.dll
+          Copy-Item out\x64\foo_input_nsfnrs.dll pkg\x64\foo_input_nsfnrs.dll
+          Compress-Archive -Path pkg\* -DestinationPath foo_input_nsfnrs.zip -Force
+          Move-Item foo_input_nsfnrs.zip foo_input_nsfnrs.fb2k-component -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foo_input_nsfnrs
+          path: foo_input_nsfnrs.fb2k-component
+
           Copy-Item out\x64\foo_input_nsfnrs.dll pkg\x64\foo_input_nsfnrs.dll
           Compress-Archive -Path pkg\* -DestinationPath foo_input_nsfnrs.zip -Force
           Move-Item foo_input_nsfnrs.zip foo_input_nsfnrs.fb2k-component -Force
